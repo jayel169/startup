@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIMS Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="sidebar">
+            <p class="welcome-message"></p>
+            <div class="sidebar-header">
+                <h2><img src="" alt="company's logo">LIMS</h2>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a href="#" class="dashboard-link">Dashboard</a></li>
+                <!-- receptionist dashboard -->
+                <li><a href="#" class="patients-link">Patients</a></li>
+                <li><a href="#" class="Billing-link">Billing and Payments</a></li>
+                <li><a href="#" class="inventory-link">Inventory</a></li>
+                <li><a href="#" class="reports-link">Reports</a></li>
+                <li><a href="#" class="settings-link">Settings</a></li>
+                <li><a href="#" class="Appointments-link">Settings</a></li>
+                <!-- lab scientist dashboard -->
+                 <li><a href="#" class="patients-link">Sample Tracking</a></li>
+                 <li><a href="#" class="Test-management-link">Test management</a></li>
+                 <li><a href="#" class="Instrument-inegration-link">Instrument integration</a></li>
+                 <li><a href="#" class="Result Entry-Review">Result Entry/ Review</a></li>
+                 <li><a href="#" class="Inventory Management-link">Inventory Management</a></li>
+                 <li><a href="#" class="Data-Analysis-Tools-link">Data Analysis Tools</a></li>
+                 <li><a href="#" class="Audit-trail">Audit Trail</a></li>
+                 <!-- admin dashboard -->
+                    <li><a href="#" class="User-management-link">User Management</a></li>
+                    <li><a href="#" class="System-configuration-link">System Configuration</a></li>
+                    <li><a href="#" class="System-configuration-link">Billing and Financial Reports</a></li>
+                    <li><a href="#" class="Compliance-link">Compliance</a></li>
+                    <li><a href="#" class="Reporting-link">Reporting</a></li>
+                    <li><a href="#" class="Backup-link">Backup and Recovery</a></li>
+                    
+
+                    <li><a href="#" class="Integration-link">Integration</a></li>
+                    <li><a href="#" class="Support-link">Support and Maintenance</a></li>
+
+
+            </ul>
+            <div class="sidebar-footer">
+                <a href="index.html">Logout</a>
+            </div>
+        </nav>
+        <main class="main-content">
+            <div id="user-info"></div>
+            
+            <!-- Debug Panel -->
+            <div id="debug-panel" style="background: #f8f9fa; padding: 15px; margin: 10px 0; border: 1px solid #dee2e6; border-radius: 5px;">
+                <h4>🔧 Payment Modal Debug Panel</h4>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button onclick="debugPaymentModal()" class="btn btn-primary btn-sm">Run Full Debug</button>
+                    <button onclick="createTestPatientForDebug()" class="btn btn-success btn-sm">Create Test Patient</button>
+                    <button onclick="checkModalFormFields()" class="btn btn-info btn-sm">Check Form Fields</button>
+                    <button onclick="testFormFieldEditing()" class="btn btn-warning btn-sm">Test Field Editing</button>
+                    <button onclick="forceEnableFormFields()" class="btn btn-danger btn-sm">Force Enable Fields</button>
+                    <button onclick="testPaymentModalZIndex()" class="btn btn-info btn-sm">Test Z-Index</button>
+                    <button onclick="testPaymentVerification()" class="btn btn-info btn-sm">Test Verification</button>
+                    <button onclick="checkModalConflicts()" class="btn btn-warning btn-sm">Check Conflicts</button>
+                    <button onclick="detectModalConflicts()" class="btn btn-warning btn-sm">Detect Conflicts</button>
+                    <button onclick="fixModalConflicts()" class="btn btn-danger btn-sm">Fix Conflicts</button>
+                    <button onclick="testModalInteraction()" class="btn btn-info btn-sm">Test Interaction</button>
+                    <button onclick="testPaymentFormSubmission()" class="btn btn-warning btn-sm">Test Form Submit</button>
+                    <button onclick="checkCommonIssues()" class="btn btn-secondary btn-sm">Check Issues</button>
+                    <button onclick="debugCollectPayment('DEBUG001')" class="btn btn-dark btn-sm">Test Payment Modal</button>
+                </div>
+                <div id="debug-output" style="margin-top: 10px; padding: 10px; background: #fff; border: 1px solid #ccc; border-radius: 3px; font-family: monospace; font-size: 12px; max-height: 200px; overflow-y: auto;"></div>
+            </div>
+            
+            <section class="dashboard-section">
+                <h2>Dashboard Overview</h2>
+                <!-- Overview cards or stats go here -->
+            </section>
+            <section class="patients-section">
+                <h2>Patients</h2>
+                <div class="patients-controls">
+                    <div class="action-buttons">
+                        <button id="add-patient-btn">Add New Patient</button>
+                    </div>
+                    <div class="search-container">
+                        <select id="search-field">
+                            <option value="all">All Fields</option>
+                            <option value="name">Name</option>
+                            <option value="id">Patient ID</option>
+                            <option value="contact">Contact</option>
+                            <option value="gender">Gender</option>
+                            <option value="doctor">Requesting Doctor</option>
+                        </select>
+                        <input type="text" id="patient-search" placeholder="Search patients...">
+                        <button id="search-btn">Search</button>
+                        <button id="clear-search-btn">Clear</button>
+                    </div>
+                </div>
+                <table class="patients-table">
+                    <thead>
+                        <tr>
+                            <th>Patient ID</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>Contact</th>
+                            <th>Requesting Doctor</th>
+                            <th>Diagnosis</th>
+                            <th>Status</th>
+                            <th>Total Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Patient rows will go here -->
+                    </tbody>
+                </table>
+            </section>
+            <section class="Billing and">
+                <h2>Billing and Payment</h2>
+                <!-- Tests content goes here -->
+            </section>
+            <section class="inventory-section">
+                <h2>Inventory</h2>
+                <!-- Inventory content goes here -->
+            </section>
+            <section class="reports-section">
+                <h2>Reports</h2>
+                <!-- Reports content goes here -->
+            </section>
+            <section class="settings-section">
+                <h2>Settings</h2>
+                <!-- Settings content goes here -->
+            </section>
+             <section class="Sample Tracking-section">
+                <h2>Sample Tracking</h2>
+                <!-- Tests content goes here -->
+            </section>
+             <section class="Test-management-section">
+                <h2>Test Management</h2>
+                <div class="test-management-container">
+                    <!-- Test Management Controls -->
+                    <div class="test-controls">
+                        <div class="action-buttons">
+                            <button id="add-test-btn" class="btn btn-primary">Add New Test</button>
+                            <button id="add-category-btn" class="btn btn-secondary">Add Category</button>
+                            <button id="import-tests-btn" class="btn btn-info">Import Tests</button>
+                            <button id="export-tests-btn" class="btn btn-success">Export Tests</button>
+                        </div>
+                        <div class="search-container">
+                            <select id="test-search-field">
+                                <option value="all">All Fields</option>
+                                <option value="name">Test Name</option>
+                                <option value="code">Test Code</option>
+                                <option value="category">Category</option>
+                                <option value="analyte">Analyte</option>
+                            </select>
+                            <input type="text" id="test-search" placeholder="Search tests...">
+                            <button id="test-search-btn">Search</button>
+                            <button id="clear-test-search-btn">Clear</button>
+                        </div>
+                    </div>
+
+                    <!-- Test Categories Filter -->
+                    <div class="category-filter">
+                        <label>Filter by Category:</label>
+                        <select id="category-filter">
+                            <option value="all">All Categories</option>
+                            <option value="hematology">Hematology</option>
+                            <option value="chemistry">Clinical Chemistry</option>
+                            <option value="microbiology">Microbiology</option>
+                            <option value="immunology">Immunology</option>
+                            <option value="pathology">Pathology</option>
+                            <option value="molecular">Molecular Diagnostics</option>
+                        </select>
+                    </div>
+
+                    <!-- Tests Table -->
+                    <div class="tests-table-container">
+                        <table class="tests-table">
+                            <thead>
+                                <tr>
+                                    <th>Test Code</th>
+                                    <th>Test Name</th>
+                                    <th>Category</th>
+                                    <th>Sub-analytes</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tests-table-body">
+                                <!-- Test rows will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <section class="Instrument integration-section">
+                <h2>Instrument integration</h2>
+                <!-- Tests content goes here -->
+            </section>
+            <section class="Result-Entry-Review-section">
+                <h2>Result Entry/Review</h2>
+                <!-- Tests content goes here -->
+            </section>
+            <section class="Inventory-management-section">
+                <h2>Inventory Management </h2>
+                <!-- Tests content goes here -->
+            </section>
+            <section class="Data Analyis-section">
+                <h2>Data Analysis</h2>
+                <!-- Tests content goes here -->
+            </section>
+            <section class="Audit-Trail-section">
+                <h2>Audit Trail</h2>
+                <!-- Tests content goes here -->
+            </section>
+            <section class="User-management-section">
+                <h2>User Management</h2>
+                <!-- Tests content goes here -->
+            </section>
+            <section class="System-Configuration-section">
+                <h2>System Configuration</h2>
+                <!-- Tests content goes here -->
+            </section>
+            <section class="Billing-section">
+                <h2>Billing and Financial Reports</h2>
+                <!-- Tests content goes here -->
+            </section>
+            <section class="Compliance-section">
+                <h2>Compliance</h2>
+                <!-- Tests content goes here -->
+            </section>
+            <section class="Reporting-section">
+                <h2>Reporting</h2>
+                <!-- Tests content goes here -->
+            </section>
+            <section class="Backup-section">
+                <h2>Backup and Recovery</h2>
+                <!-- Tests content goes here -->
+            </section>
+            <section class="Integration-section">
+                <h2>Integration</h2>
+                <!-- Tests content goes here -->
+            </section>
+            <section class="Support-section">
+                <h2>Support and Maintenance</h2>
+                <!-- Tests content goes here -->
+            </section>
+        </main>
+    </div>
+    
+    <!-- Add Patient Modal -->
+    <div id="add-patient-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Register New Patient</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="patient-form">
+                    <div class="form-group">
+                        <label for="patient-name">Full Name *</label>
+                        <input type="text" id="patient-name" name="patient-name" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="patient-age">Age *</label>
+                            <input type="number" id="patient-age" name="patient-age" min="0" max="150" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="patient-gender">Gender *</label>
+                            <select id="patient-gender" name="patient-gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="patient-contact">Contact Number *</label>
+                        <input type="tel" id="patient-contact" name="patient-contact" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="patient-email">Email Address</label>
+                        <input type="email" id="patient-email" name="patient-email">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="patient-address">Address</label>
+                        <textarea id="patient-address" name="patient-address" rows="3"></textarea>
+                    </div>
+                    
+                    <!-- Emergency Contact Section -->
+                    <div class="form-section">
+                        <h4>Emergency Contact</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="emergency-name">Emergency Contact Name</label>
+                                <input type="text" id="emergency-name" name="emergency-name">
+                            </div>
+                            <div class="form-group">
+                                <label for="emergency-relationship">Relationship</label>
+                                <select id="emergency-relationship" name="emergency-relationship">
+                                    <option value="">Select Relationship</option>
+                                    <option value="Spouse">Spouse</option>
+                                    <option value="Parent">Parent</option>
+                                    <option value="Child">Child</option>
+                                    <option value="Sibling">Sibling</option>
+                                    <option value="Friend">Friend</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="emergency-phone">Emergency Contact Phone</label>
+                            <input type="tel" id="emergency-phone" name="emergency-phone">
+                        </div>
+                    </div>
+                    
+                    <!-- Insurance Information Section -->
+                    <div class="form-section">
+                        <h4>Insurance Information</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="insurance-provider">Insurance Provider</label>
+                                <input type="text" id="insurance-provider" name="insurance-provider" placeholder="e.g., NHIS, Private Insurance">
+                            </div>
+                            <div class="form-group">
+                                <label for="policy-number">Policy Number</label>
+                                <input type="text" id="policy-number" name="policy-number" placeholder="Policy/ID Number">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="group-number">Group Number</label>
+                            <input type="text" id="group-number" name="group-number" placeholder="Group/Plan Number">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Patient Type *</label>
+                            <div class="patient-type-selection">
+                                <div class="radio-group">
+                                    <label class="radio-option">
+                                        <input type="radio" name="patient-type" value="doctor-referral" checked>
+                                        <span class="radio-custom"></span>
+                                        Doctor Referral
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="patient-type" value="walk-in">
+                                        <span class="radio-custom"></span>
+                                        Walk-in Patient
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="diagnosis">Diagnosis/Reason</label>
+                            <input type="text" id="diagnosis" name="diagnosis" placeholder="e.g., Routine checkup, Diabetes screening">
+                        </div>
+                    </div>
+                    
+                    <!-- Doctor Referral Section -->
+                    <div id="doctor-referral-section" class="form-section">
+                        <h4>Doctor Information</h4>
+                        <div class="form-group">
+                            <label for="requesting-doctor">Requesting Doctor</label>
+                            <div class="doctor-selection">
+                                <input type="text" id="doctor-search" placeholder="Search for doctors..." autocomplete="off">
+                                <div id="doctor-dropdown" class="doctor-dropdown"></div>
+                            </div>
+                            <div class="selected-doctor">
+                                <span id="selected-doctor-display">No doctor selected</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Walk-in Facility Section -->
+                    <div id="walk-in-section" class="form-section" style="display: none;">
+                        <h4>Facility Information</h4>
+                        <div class="form-group">
+                            <label for="facility-type">Facility Type</label>
+                            <select id="facility-type" name="facility-type">
+                                <option value="">Select Facility</option>
+                                <option value="Main Hospital">Main Hospital</option>
+                                <option value="Urgent Care">Urgent Care</option>
+                                <option value="Outpatient Clinic">Outpatient Clinic</option>
+                                <option value="Emergency Department">Emergency Department</option>
+                                <option value="Laboratory Only">Laboratory Only</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Lab Tests Section -->
+                    <div class="form-section">
+                        <h4>Lab Tests</h4>
+                        <div class="test-selection">
+                            <div class="test-input-group">
+                                <input type="text" id="test-search" placeholder="Type to search for tests..." autocomplete="off">
+                                <div id="test-dropdown" class="test-dropdown"></div>
+                            </div>
+                            <div class="selected-tests-list">
+                                <h5>Selected Tests:</h5>
+                                <div id="selected-tests-container">
+                                    <!-- Selected tests will be displayed here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Billing Summary -->
+                    <div class="billing-summary">
+                        <h4>Billing Summary</h4>
+                        <div class="bill-details">
+                            <div class="bill-row">
+                                <span>Selected Tests:</span>
+                                <span id="selected-tests">None</span>
+                            </div>
+                            <div class="bill-row">
+                                <span>Subtotal:</span>
+                                <span id="subtotal-amount">$0</span>
+                            </div>
+                            <div class="bill-row">
+                                <span>Discount:</span>
+                                <span id="discount-amount">$0</span>
+                            </div>
+                            <div class="bill-row total">
+                                <span>Total Amount:</span>
+                                <span id="total-amount">$0</span>
+                            </div>
+                        </div>
+                        <div class="payment-note">
+                            <p><i class="info-icon">ℹ️</i> Payment will be collected after registration</p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" id="cancel-patient">Cancel</button>
+                        <button type="submit" id="save-patient">Register Patient & Generate Bill</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Payment modals removed - will be implemented later -->
+    
+    <!-- Test Management Modals -->
+    
+    <!-- Add/Edit Test Modal -->
+    <div id="test-modal" class="modal">
+        <div class="modal-content test-modal-content">
+            <div class="modal-header">
+                <h3 id="test-modal-title">Add New Test</h3>
+                <span class="close" id="close-test-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="test-form">
+                    <!-- Basic Test Information -->
+                    <div class="form-section">
+                        <h4>Basic Test Information</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="test-code">Test Code *</label>
+                                <input type="text" id="test-code" name="test-code" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="test-name">Test Name *</label>
+                                <input type="text" id="test-name" name="test-name" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="test-category">Category *</label>
+                                <select id="test-category" name="test-category" required>
+                                    <option value="">Select Category</option>
+                                    <option value="hematology">Hematology</option>
+                                    <option value="chemistry">Clinical Chemistry</option>
+                                    <option value="microbiology">Microbiology</option>
+                                    <option value="immunology">Immunology</option>
+                                    <option value="pathology">Pathology</option>
+                                    <option value="molecular">Molecular Diagnostics</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="test-price">Price (GHS) *</label>
+                                <input type="number" id="test-price" name="test-price" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="test-description">Description</label>
+                            <textarea id="test-description" name="test-description" rows="3"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Sub-analytes Section -->
+                    <div class="form-section">
+                        <h4>Sub-analytes</h4>
+                        <div class="analytes-container">
+                            <div class="analyte-input-group">
+                                <input type="text" id="analyte-name" placeholder="Analyte name (e.g., Hemoglobin, Glucose)">
+                                <input type="text" id="analyte-unit" placeholder="Unit (e.g., g/dL, mg/dL)">
+                                <button type="button" id="add-analyte-btn" class="btn btn-sm btn-primary">Add Analyte</button>
+                            </div>
+                            <div id="analytes-list" class="analytes-list">
+                                <!-- Analytes will be added here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reference Ranges Section -->
+                    <div class="form-section">
+                        <h4>Reference Ranges</h4>
+                        <div class="reference-ranges-container">
+                            <div class="range-input-group">
+                                <select id="range-category">
+                                    <option value="general">General Population</option>
+                                    <option value="age">Age-specific</option>
+                                    <option value="gender">Gender-specific</option>
+                                    <option value="condition">Condition-specific</option>
+                                </select>
+                                <input type="text" id="range-name" placeholder="Range name (e.g., Adult Male, Pediatric)">
+                                <input type="number" id="range-min" placeholder="Min value" step="0.01">
+                                <input type="number" id="range-max" placeholder="Max value" step="0.01">
+                                <button type="button" id="add-range-btn" class="btn btn-sm btn-primary">Add Range</button>
+                            </div>
+                            <div id="ranges-list" class="ranges-list">
+                                <!-- Reference ranges will be added here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sample Requirements -->
+                    <div class="form-section">
+                        <h4>Sample Requirements</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="sample-type">Sample Type *</label>
+                                <select id="sample-type" name="sample-type" required>
+                                    <option value="">Select Sample Type</option>
+                                    <option value="blood">Blood</option>
+                                    <option value="serum">Serum</option>
+                                    <option value="plasma">Plasma</option>
+                                    <option value="urine">Urine</option>
+                                    <option value="stool">Stool</option>
+                                    <option value="sputum">Sputum</option>
+                                    <option value="cerebrospinal-fluid">Cerebrospinal Fluid</option>
+                                    <option value="tissue">Tissue</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="sample-volume">Required Volume (mL)</label>
+                                <input type="number" id="sample-volume" name="sample-volume" step="0.1" min="0">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="collection-requirements">Collection Requirements</label>
+                            <textarea id="collection-requirements" name="collection-requirements" rows="2" placeholder="e.g., Fasting required, Morning collection, etc."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Quality Control -->
+                    <div class="form-section">
+                        <h4>Quality Control</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="qc-frequency">QC Frequency</label>
+                                <select id="qc-frequency" name="qc-frequency">
+                                    <option value="daily">Daily</option>
+                                    <option value="weekly">Weekly</option>
+                                    <option value="monthly">Monthly</option>
+                                    <option value="per-batch">Per Batch</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="critical-values">Critical Values</label>
+                                <input type="text" id="critical-values" name="critical-values" placeholder="e.g., <2.0 or >15.0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Test Status -->
+                    <div class="form-section">
+                        <h4>Test Status</h4>
+                        <div class="form-group">
+                            <label class="radio-group">
+                                <input type="radio" name="test-status" value="active" checked>
+                                <span class="radio-custom"></span>
+                                Active
+                            </label>
+                            <label class="radio-group">
+                                <input type="radio" name="test-status" value="inactive">
+                                <span class="radio-custom"></span>
+                                Inactive
+                            </label>
+                            <label class="radio-group">
+                                <input type="radio" name="test-status" value="maintenance">
+                                <span class="radio-custom"></span>
+                                Under Maintenance
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" id="cancel-test">Cancel</button>
+                        <button type="submit" id="save-test">Save Test</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div id="category-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Category</h3>
+                <span class="close" id="close-category-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="category-form">
+                    <div class="form-group">
+                        <label for="category-name">Category Name *</label>
+                        <input type="text" id="category-name" name="category-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category-description">Description</label>
+                        <textarea id="category-description" name="category-description" rows="3"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" id="cancel-category">Cancel</button>
+                        <button type="submit" id="save-category">Save Category</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Details Modal -->
+    <div id="test-details-modal" class="modal">
+        <div class="modal-content test-details-modal-content">
+            <div class="modal-header">
+                <h3>Test Details</h3>
+                <span class="close" id="close-test-details-modal">&times;</span>
+            </div>
+            <div class="modal-body" id="test-details-content">
+                <!-- Test details will be populated here -->
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="dashboard.js"></script>
+    <script src="debug-payment-modal.js"></script>
+    <script src="modal-conflict-checker.js"></script>
+    <script src="modal-conflicts-highlighted.js"></script>
+</body>
+</html>

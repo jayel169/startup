@@ -1,0 +1,456 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Test Management - LIMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+    <div class="main-container">
+        <!-- Header Section -->
+        <div class="header-section">
+            <h1><i class="fas fa-flask"></i> Advanced Test Management</h1>
+            <p>Comprehensive test creation and management system for laboratory scientists</p>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-cards">
+            <div class="stat-card">
+                <h3 id="total-tests">0</h3>
+                <p>Total Tests</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="active-tests">0</h3>
+                <p>Active Tests</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="pending-approval">0</h3>
+                <p>Pending Approval</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="categories">0</h3>
+                <p>Categories</p>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Main Content Area -->
+            <div class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-list"></i> Test Management</h2>
+                    <div>
+                        <button class="btn btn-primary" onclick="openTestModal()">
+                            <i class="fas fa-plus"></i> Create New Test
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="section-content">
+                    <!-- Search and Filter Controls -->
+                    <div class="search-container">
+                        <select class="form-control" id="search-field">
+                            <option value="all">All Fields</option>
+                            <option value="name">Test Name</option>
+                            <option value="code">Test Code</option>
+                            <option value="category">Category</option>
+                            <option value="analyte">Analyte</option>
+                        </select>
+                        <input type="text" class="form-control" id="test-search" placeholder="Search tests...">
+                        <button class="btn btn-primary" onclick="performSearch()">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                        <button class="btn btn-secondary" onclick="clearSearch()">
+                            <i class="fas fa-times"></i> Clear
+                        </button>
+                    </div>
+
+                    <!-- Filter Tabs -->
+                    <div class="filter-tabs">
+                        <div class="filter-tab active" data-filter="all" onclick="filterTests('all')">
+                            All Tests
+                        </div>
+                        <div class="filter-tab" data-filter="active" onclick="filterTests('active')">
+                            Active
+                        </div>
+                        <div class="filter-tab" data-filter="inactive" onclick="filterTests('inactive')">
+                            Inactive
+                        </div>
+                        <div class="filter-tab" data-filter="pending" onclick="filterTests('pending')">
+                            Pending Approval
+                        </div>
+                        <div class="filter-tab" data-filter="maintenance" onclick="filterTests('maintenance')">
+                            Under Maintenance
+                        </div>
+                    </div>
+
+                    <!-- Tests Table -->
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Test Code</th>
+                                    <th>Test Name</th>
+                                    <th>Category</th>
+                                    <th>Sub-analytes</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tests-table-body">
+                                <!-- Test rows will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <div class="section-header">
+                        <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+                    </div>
+                    <a href="#" class="quick-action-btn" onclick="openTestModal()">
+                        <i class="fas fa-plus"></i> Create New Test
+                    </a>
+                    <a href="#" class="quick-action-btn" onclick="openCategoryModal()">
+                        <i class="fas fa-tags"></i> Add Category
+                    </a>
+                    <a href="#" class="quick-action-btn" onclick="importTests()">
+                        <i class="fas fa-upload"></i> Import Tests
+                    </a>
+                    <a href="#" class="quick-action-btn" onclick="exportTests()">
+                        <i class="fas fa-download"></i> Export Tests
+                    </a>
+                    <a href="#" class="quick-action-btn" onclick="bulkEdit()">
+                        <i class="fas fa-edit"></i> Bulk Edit
+                    </a>
+                    <a href="#" class="quick-action-btn" onclick="testValidation()">
+                        <i class="fas fa-check-circle"></i> Validate Tests
+                    </a>
+                </div>
+
+                <!-- Recent Tests -->
+                <div class="recent-tests">
+                    <div class="section-header">
+                        <h2><i class="fas fa-clock"></i> Recent Tests</h2>
+                    </div>
+                    <div id="recent-tests-content">
+                        <!-- Recent tests will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Modal -->
+    <div class="modal fade" id="testModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="testModalTitle">Create New Test</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="testForm">
+                        <!-- Basic Test Information -->
+                        <div class="form-section">
+                            <h4><i class="fas fa-info-circle"></i> Basic Test Information</h4>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="test-code" class="form-label">Test Code *</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="test-code" name="test-code" required readonly>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="generateTestCode()" title="Generate New Code">
+                                            <i class="fas fa-sync-alt"></i>
+                                        </button>
+                                    </div>
+                                    <small class="form-text text-muted">Code is automatically generated based on category and test name</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="test-name" class="form-label">Test Name *</label>
+                                    <input type="text" class="form-control" id="test-name" name="test-name" required onchange="updateTestCode()">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="test-category" class="form-label">Category *</label>
+                                    <select class="form-control" id="test-category" name="test-category" required onchange="updateTestCode()">
+                                        <option value="">Select Category</option>
+                                        <option value="hematology">Hematology</option>
+                                        <option value="chemistry">Clinical Chemistry</option>
+                                        <option value="microbiology">Microbiology</option>
+                                        <option value="immunology">Immunology</option>
+                                        <option value="pathology">Pathology</option>
+                                        <option value="molecular">Molecular Diagnostics</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="test-price" class="form-label">Price (GHS) *</label>
+                                    <input type="number" class="form-control" id="test-price" name="test-price" step="0.01" min="0" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="test-description" class="form-label">Description</label>
+                                <textarea class="form-control" id="test-description" name="test-description" rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Sub-analytes Section -->
+                        <div class="form-section">
+                            <h4><i class="fas fa-list-ul"></i> Sub-analyte</h4>
+                            <div class="analytes-container">
+                                <div class="form-row three-col">
+                                    <div class="form-group">
+                                        <label for="analyte-name" class="form-label">Analyte Name *</label>
+                                        <input type="text" class="form-control" id="analyte-name" placeholder="Analyte name (e.g., Hemoglobin, Glucose)">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="analyte-unit" class="form-label">Unit</label>
+                                        <input type="text" class="form-control" id="analyte-unit" placeholder="Unit (e.g., g/dL, mg/dL)">
+                                    </div>
+                                    <div class="form-group">
+                                        <button type="button" class="btn btn-primary mt-4" onclick="addAnalyte()">
+                                            <i class="fas fa-plus"></i> Add Analyte
+                                        </button>
+                                    </div>
+                                </div>
+                                <h5>Reference Ranges for Current Analyte</h5>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="analyte-select" class="form-label">Select Analyte *</label>
+                                        <select class="form-control" id="analyte-select">
+                                            <option value="">Select Analyte</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">Range Type *</label>
+                                        <select class="form-control" id="range-type" onchange="toggleRangeInputs()">
+                                            <option value="quantitative">Quantitative (Numeric)</option>
+                                            <option value="qualitative">Qualitative (Text/Result)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <!-- Quantitative Range Inputs -->
+                                <div id="quantitative-inputs" class="form-row four-col" style="display: flex;">
+                                    <div class="form-group">
+                                        <label for="range-category" class="form-label">Category</label>
+                                        <select class="form-control" id="range-category">
+                                            <option value="general">General Population</option>
+                                            <option value="age">Age-specific</option>
+                                            <option value="gender">Gender-specific</option>
+                                            <option value="condition">Condition-specific</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="range-name" class="form-label">Range Name</label>
+                                        <input type="text" class="form-control" id="range-name" placeholder="Range name (e.g., Adult Male, Pediatric)">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="range-min" class="form-label">Min Value</label>
+                                        <input type="number" class="form-control" id="range-min" placeholder="Min value" step="0.01">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="range-max" class="form-label">Max Value</label>
+                                        <input type="number" class="form-control" id="range-max" placeholder="Max value" step="0.01">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="range-unit" class="form-label">Unit</label>
+                                        <input type="text" class="form-control" id="range-unit" placeholder="Unit (e.g., g/dL, mg/dL)">
+                                    </div>
+                                </div>
+                                <!-- Qualitative Range Inputs -->
+                                <div id="qualitative-inputs" class="form-row" style="display: none;">
+                                    <div class="form-group">
+                                        <label for="qual-range-category" class="form-label">Category</label>
+                                        <select class="form-control" id="qual-range-category">
+                                            <option value="general">General Population</option>
+                                            <option value="age">Age-specific</option>
+                                            <option value="gender">Gender-specific</option>
+                                            <option value="condition">Condition-specific</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="qual-range-name" class="form-label">Range Name</label>
+                                        <input type="text" class="form-control" id="qual-range-name" placeholder="Range name (e.g., Adult, Pediatric)">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="qual-result-type" class="form-label">Result Type</label>
+                                        <select class="form-control" id="qual-result-type">
+                                            <option value="positive-negative">Positive/Negative</option>
+                                            <option value="present-absent">Present/Absent</option>
+                                            <option value="reactive-nonreactive">Reactive/Non-reactive</option>
+                                            <option value="detected-notdetected">Detected/Not Detected</option>
+                                            <option value="normal-abnormal">Normal/Abnormal</option>
+                                            <option value="custom">Custom Result</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" id="custom-result-group" style="display: none;">
+                                        <label for="custom-result" class="form-label">Custom Result Options</label>
+                                        <input type="text" class="form-control" id="custom-result" placeholder="Enter custom result options (e.g., High/Medium/Low)">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <button type="button" class="btn btn-primary" onclick="addReferenceRange()">
+                                            <i class="fas fa-plus"></i> Add Reference Range
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="ranges-list">
+                                    <!-- Reference ranges for current analyte will be added here -->
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <button type="button" class="btn btn-success" onclick="saveAnalyteAndRanges()">
+                                            <i class="fas fa-save"></i> Save Analyte and Ranges
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" onclick="clearAnalyteInputs()">
+                                            <i class="fas fa-eraser"></i> Clear Analyte
+                                        </button>
+                                    </div>
+                                </div>
+                                <h5>Saved Analytes</h5>
+                                <div id="analytes-list">
+                                    <!-- Saved analytes will be displayed here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sample Requirements -->
+                        <div class="form-section">
+                            <h4><i class="fas fa-vial"></i> Sample Requirements</h4>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="sample-type" class="form-label">Sample Type *</label>
+                                    <select class="form-control" id="sample-type" name="sample-type" required>
+                                        <option value="">Select Sample Type</option>
+                                        <option value="blood">Blood</option>
+                                        <option value="serum">Serum</option>
+                                        <option value="plasma">Plasma</option>
+                                        <option value="urine">Urine</option>
+                                        <option value="stool">Stool</option>
+                                        <option value="sputum">Sputum</option>
+                                        <option value="cerebrospinal-fluid">Cerebrospinal Fluid</option>
+                                        <option value="tissue">Tissue</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="sample-volume" class="form-label">Required Volume (mL)</label>
+                                    <input type="number" class="form-control" id="sample-volume" name="sample-volume" step="0.1" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="collection-requirements" class="form-label">Collection Requirements</label>
+                                <textarea class="form-control" id="collection-requirements" name="collection-requirements" rows="2" placeholder="e.g., Fasting required, Morning collection, etc."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Quality Control -->
+                        <div class="form-section">
+                            <h4><i class="fas fa-shield-alt"></i> Quality Control</h4>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="qc-frequency" class="form-label">QC Frequency</label>
+                                    <select class="form-control" id="qc-frequency" name="qc-frequency">
+                                        <option value="daily">Daily</option>
+                                        <option value="weekly">Weekly</option>
+                                        <option value="monthly">Monthly</option>
+                                        <option value="per-batch">Per Batch</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="critical-values" class="form-label">Critical Values</label>
+                                    <input type="text" class="form-control" id="critical-values" name="critical-values" placeholder="e.g., <2.0 or >15.0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Test Status -->
+                        <div class="form-section">
+                            <h4><i class="fas fa-toggle-on"></i> Test Status</h4>
+                            <div class="form-group">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="test-status" id="status-active" value="active" checked>
+                                    <label class="form-check-label" for="status-active">Active</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="test-status" id="status-inactive" value="inactive">
+                                    <label class="form-check-label" for="status-inactive">Inactive</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="test-status" id="status-maintenance" value="maintenance">
+                                    <label class="form-check-label" for="status-maintenance">Under Maintenance</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="test-status" id="status-pending" value="pending">
+                                    <label class="form-check-label" for="status-pending">Pending Approval</label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveTest()">Save Test</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Modal -->
+    <div class="modal fade" id="categoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Category</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="categoryForm">
+                        <div class="form-group">
+                            <label for="category-name" class="form-label">Category Name *</label>
+                            <input type="text" class="form-control" id="category-name" name="category-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="category-description" class="form-label">Description</label>
+                            <textarea class="form-control" id="category-description" name="category-description" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveCategory()">Save Category</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Details Modal -->
+    <div class="modal fade" id="testDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Test Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="test-details-content">
+                    <!-- Test details will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="test-management1.js"></script>
+</body>
+</html>
